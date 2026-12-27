@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 function Navbar({ onMenuOpen }) {
   const location = useLocation();
   const isHome = location.pathname === '/';
   const [scrolled, setScrolled] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
+  const [pastHero, setPastHero] = useState(!isHome);
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,27 +32,39 @@ function Navbar({ onMenuOpen }) {
         showBg ? 'bg-cream/80 backdrop-blur-md' : ''
       }`}
     >
+      {/* Announcement pill */}
+      <div className="flex justify-center pt-4 pb-1">
+        <div className="rounded-full bg-burgundy px-3 py-1 md:px-4 md:py-1.5 text-[9px] md:text-[10px] font-medium uppercase tracking-[0.25em] md:tracking-[0.3em] text-cream whitespace-nowrap">
+          Welcome to D'Krissto Music Studio
+        </div>
+      </div>
+
+      {/* Main row */}
       <div
-        className={`flex items-center justify-between px-6 md:px-10 py-5 ${textColor} transition-colors duration-500`}
+        className={`flex items-center justify-between px-6 md:px-10 pb-5 pt-2 ${textColor} transition-colors duration-500`}
       >
-        <Link to="/" className="flex items-baseline gap-3 group">
-          <span className="font-serif-display text-2xl md:text-3xl tracking-tight">
+        <Link to="/" className="group flex items-baseline gap-3">
+          <span className="font-serif-display text-2xl tracking-tight md:text-3xl">
             D'Krissto
           </span>
-          <span className="hidden sm:inline text-[10px] tracking-[0.3em] font-medium uppercase opacity-70 group-hover:opacity-100 transition-opacity">
+          <span className="hidden text-[10px] font-medium uppercase tracking-[0.3em] opacity-70 transition-opacity group-hover:opacity-100 sm:inline">
             Music Studio — Jember
           </span>
         </Link>
 
         <button
           onClick={onMenuOpen}
-          className="group flex items-center gap-2 hover:opacity-70 transition-opacity"
           aria-label="Open menu"
+          className="group flex items-center gap-2 transition-opacity hover:opacity-70"
         >
-          <span className="text-[11px] tracking-[0.25em] uppercase hidden md:inline">
+          <span className="hidden text-[11px] uppercase tracking-[0.25em] md:inline">
             Menu
           </span>
-          <Menu size={22} strokeWidth={1.5} />
+          <ArrowRight
+            size={26}
+            strokeWidth={1.5}
+            className="transition-transform duration-300 group-hover:translate-x-1 md:h-7 md:w-7"
+          />
         </button>
       </div>
     </header>
