@@ -1,23 +1,25 @@
 import { Link } from 'react-router-dom';
 
-function Button({
-  to,
-  href,
-  variant = 'primary',
-  children,
-  className = '',
-  ...props
-}) {
+/**
+ * Editorial button — inline link style with an arrow.
+ * Variants: primary (burgundy pill) | ghost (underlined) | light (cream pill on dark).
+ */
+function Button({ to, href, variant = 'primary', children, className = '' }) {
   const base =
-    'inline-flex items-center gap-2 px-6 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 group';
+    'group inline-flex items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] transition-all duration-300';
+
   const variants = {
-    primary: 'bg-burgundy text-cream hover:bg-charcoal',
-    secondary:
-      'border border-charcoal text-charcoal hover:bg-charcoal hover:text-cream',
+    primary:
+      'rounded-full bg-burgundy px-6 py-3 text-cream hover:bg-charcoal md:px-8 md:py-4',
+    ghost:
+      'border-b border-charcoal pb-1 text-charcoal hover:border-burgundy hover:text-burgundy',
+    light:
+      'rounded-full bg-cream px-6 py-3 text-burgundy hover:bg-orange hover:text-cream md:px-8 md:py-4',
     outline:
-      'border border-cream text-cream hover:bg-cream hover:text-charcoal',
+      'rounded-full border border-cream px-6 py-3 text-cream hover:bg-cream hover:text-charcoal md:px-8 md:py-4',
   };
-  const classes = `${base} ${variants[variant]} ${className}`;
+
+  const cls = `${base} ${variants[variant]} ${className}`;
 
   const content = (
     <>
@@ -30,27 +32,17 @@ function Button({
 
   if (to)
     return (
-      <Link to={to} className={classes} {...props}>
+      <Link to={to} className={cls}>
         {content}
       </Link>
     );
   if (href)
     return (
-      <a
-        href={href}
-        className={classes}
-        target="_blank"
-        rel="noopener noreferrer"
-        {...props}
-      >
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
         {content}
       </a>
     );
-  return (
-    <button className={classes} {...props}>
-      {content}
-    </button>
-  );
+  return <button className={cls}>{content}</button>;
 }
 
 export default Button;

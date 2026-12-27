@@ -4,15 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
+        cream: '#F1EBE3',
         burgundy: '#54232D',
-        cream: '#F4EBDD',
-        orange: '#C87543',
         charcoal: '#202020',
-        gold: '#C5A46D',
+        orange: '#C87543',
+        beige: '#D8CBBE',
       },
       fontFamily: {
-        'serif-display': ['"Instrument Serif"', 'Georgia', 'serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      animation: {
+        marquee: 'marquee 30s linear infinite',
+      },
+      keyframes: {
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
       },
     },
   },

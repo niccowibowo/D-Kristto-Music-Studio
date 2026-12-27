@@ -1,28 +1,19 @@
-/**
- * Scroll-triggered reveal system.
- *
- * Any element marked with the `data-reveal` attribute fades + lifts into
- * view when it crosses 85% of the viewport height.
- *
- * Usage in JSX:
- *   <div data-reveal>...</div>
- *
- * Call `initScrollReveal()` after a route change, and `cleanupScrollReveal()`
- * on unmount / before the next route so triggers don't pile up.
- */
-
-import { gsap, ScrollTrigger } from './index';
+import { gsap, ScrollTrigger, prefersReducedMotion } from './index';
 
 /**
- * Attach a ScrollTrigger fade-up to every [data-reveal] element
- * currently in the DOM.
- *
- * @returns {void}
+ * Attach ScrollTrigger fade-up to every [data-reveal] element.
+ * Image reveals use [data-reveal-image] with clip-path.
  */
 export function initScrollReveal() {
-  const elements = gsap.utils.toArray('[data-reveal]');
+  if (prefersReducedMotion()) {
+    document
+      .querySelectorAll('[data-reveal], [data-reveal-image]')
+      .forEach((el) => gsap.set(el, { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' }));
+    return;
+  }
 
-  elements.forEach((el) => {
+  // Text / block reveals
+  gsap.utils.toArray('[data-reveal]').forEach((el) => {
     gsap.fromTo(
       el,
       { opacity: 0, y: 40 },
@@ -40,16 +31,27 @@ export function initScrollReveal() {
     );
   });
 
-  // Recalculate trigger positions after layout settles (fonts, images, etc.)
+  // Image clip-path reveals
+  gsap.utils.toArray('[data-reveal-image]').forEach((el) => {
+    gsap.fromTo(
+      el,
+      { clipPath: 'inset(0% 0% 100% 0%)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: 1.2,
+        ease: 'power4.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 85%',
+          toggleActions: 'play none none none',
+        },
+      }
+    );
+  });
+
   ScrollTrigger.refresh();
 }
 
-/**
- * Kill every active ScrollTrigger.
- * Safe to call even when nothing is registered.
- *
- * @returns {void}
- */
 export function cleanupScrollReveal() {
-  ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+  ScrollTrigger.getAll().forEach((t) => t.kill());
 }

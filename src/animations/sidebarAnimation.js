@@ -1,81 +1,86 @@
-/**
- * Minimal fullscreen navigation animations.
- *
- * Motion:
- *   1. Overlay slides in from the right (xPercent 100 → 0)
- *   2. Menu items fade + translateY in, staggered 0.07s
- *
- * Close plays the exact reverse.
- */
-
-import { gsap } from './index';
+import { gsap, prefersReducedMotion } from './index';
 
 /**
- * OPEN.
+ * OPEN — fullscreen reveal from right (clip-path), staggered menu text.
  *
- * @param {HTMLElement}      overlay - fullscreen <aside>
- * @param {HTMLElement[]}    items   - nav <Link> elements
- * @returns {gsap.core.Timeline}
+ * @param {HTMLElement}    overlay - fullscreen <aside>
+ * @param {HTMLElement[]}  items   - nav link elements
+ * @param {HTMLElement}    bottom  - socials + CTA bar
  */
-export function animateSidebarOpen(overlay, items) {
+export function animateSidebarOpen(overlay, items, bottom) {
+  if (!overlay) return;
+
+  if (prefersReducedMotion()) {
+    gsap.set(overlay, { clipPath: 'inset(0% 0% 0% 0%)' });
+    gsap.set(items, { y: 0, opacity: 1 });
+    gsap.set(bottom, { y: 0, opacity: 1 });
+    return;
+  }
+
   const tl = gsap.timeline();
 
-  // Overlay slide-in
+  // Reveal from right edge (clip-path: left boundary slides 100% → 0%)
   tl.fromTo(
     overlay,
-    { xPercent: 100 },
-    { xPercent: 0, duration: 0.8, ease: 'power4.out' }
+    { clipPath: 'inset(0% 0% 0% 100%)' },
+    { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.95, ease: 'power4.out' }
   );
 
-  // Staggered menu items — fade + lift
-  if (items && items.length) {
-    tl.fromTo(
-      items,
-      { y: 40, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.7,
-        stagger: 0.07,
-        ease: 'power3.out',
-      },
-      '-=0.4'
-    );
-  }
+  // Staggered serif menu — slide-up + fade
+  tl.fromTo(
+    items,
+    { y: 60, opacity: 0 },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 0.75,
+      stagger: 0.075,
+      ease: 'power3.out',
+    },
+    '-=0.45'
+  );
+
+  // Socials + CTA
+  tl.fromTo(
+    bottom,
+    { y: 24, opacity: 0 },
+    { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' },
+    '-=0.35'
+  );
 
   return tl;
 }
 
 /**
- * CLOSE — reverse.
+ * CLOSE — reverse motion.
  *
  * @param {HTMLElement}    overlay
  * @param {HTMLElement[]}  items
+ * @param {HTMLElement}    bottom
  * @param {() => void}     onComplete
- * @returns {gsap.core.Timeline}
  */
-export function animateSidebarClose(overlay, items, onComplete) {
-  const tl = gsap.timeline({ onComplete });
+export function animateSidebarClose(overlay, items, bottom, onComplete) {
+  if (!overlay) { onComplete?.(); return; }
 
-  if (items && items.length) {
-    tl.to(items, {
-      y: 40,
-      opacity: 0,
-      duration: 0.3,
-      stagger: 0.03,
-      ease: 'power2.in',
-    });
+  if (prefersReducedMotion()) {
+    gsap.set(overlay, { clipPath: 'inset(0% 0% 0% 100%)' });
+    onComplete?.();
+    return;
   }
 
-  tl.to(
-    overlay,
-    {
-      xPercent: 100,
-      duration: 0.55,
-      ease: 'power4.in',
-    },
-    '-=0.15'
-  );
+  const tl = gsap.timeline({ onComplete });
+
+  tl.to(bottom, { y: 24, opacity: 0, duration: 0.25, ease: 'power2.in' })
+    .to(
+      items,
+      { y: 40, opacity: 0, duration: 0.3, stagger: 0.03, ease: 'power2.in' },
+      '-=0.15'
+    )
+    .to(
+      overlay,
+      { clipPath: 'inset(0% 0% 0% 100%)', duration: 0.65, ease: 'power4.in' },
+      '-=0.15'
+    );
 
   return tl;
 }

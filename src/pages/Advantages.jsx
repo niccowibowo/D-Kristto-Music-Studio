@@ -1,57 +1,69 @@
+import Button from '../components/Button';
 import { advantages } from '../data/content';
 
 function Advantages() {
   return (
-    <div className="pb-24 pt-32">
-      <section className="mx-auto max-w-7xl px-6 md:px-10">
-        <div className="mb-24" data-reveal>
-          <p className="mb-6 text-[11px] uppercase tracking-[0.3em] text-orange">
+    <div className="pt-32">
+      {/* ─── HEADER ─── */}
+      <section className="px-6 pb-16 md:px-10 md:pb-24">
+        <div className="mx-auto max-w-7xl">
+          <p className="mb-8 text-[10px] uppercase tracking-[0.3em] text-orange" data-reveal>
             — Advantages
           </p>
-          <h1 className="font-serif-display text-6xl leading-[0.9] md:text-9xl">
-            Why
+          <h1
+            className="wordmark text-[clamp(2.8rem,10vw,10rem)] leading-[0.85]"
+            data-reveal
+          >
+            A Better
             <br />
-            <em className="italic text-burgundy">D'Krissto.</em>
+            Space For
+            <br />
+            Your <em className="italic text-burgundy">Music.</em>
           </h1>
         </div>
+      </section>
 
-        <div className="divide-y divide-charcoal/10">
+      {/* ─── LIST ─── */}
+      <section className="px-6 pb-24 md:px-10 md:pb-40">
+        <div className="mx-auto max-w-7xl">
           {advantages.map((a, i) => (
-            <div
-              key={i}
-              className="grid grid-cols-1 items-start gap-6 py-10 md:grid-cols-12 md:py-14"
-              data-reveal
+            <article
+              key={a.num}
+              className="grid grid-cols-1 gap-6 border-t border-charcoal/10 py-10 md:grid-cols-12 md:gap-10 md:py-16"
             >
-              <div className="md:col-span-2">
-                <p className="font-serif-display text-4xl text-orange md:text-5xl">
+              <div className="md:col-span-3" data-reveal>
+                <p className="wordmark text-[clamp(3rem,7vw,6rem)] leading-none text-orange">
                   {a.num}
                 </p>
               </div>
-              <div className="md:col-span-4">
-                <h3 className="font-serif-display text-3xl md:text-4xl">
+              <div className="md:col-span-5" data-reveal>
+                <h2 className="wordmark text-[clamp(1.8rem,4vw,3.5rem)] leading-[1]">
                   {a.title}
-                </h3>
+                </h2>
               </div>
-              <div className="md:col-span-6">
-                <p className="text-base leading-relaxed opacity-70 md:text-lg">
-                  {a.desc}
-                </p>
+              <div className="md:col-span-4" data-reveal>
+                <p className="leading-relaxed opacity-70">{a.desc}</p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
+      </section>
 
-        <div
-          className="mt-24 rounded-sm bg-burgundy p-10 text-cream md:p-20"
-          data-reveal
-        >
-          <p className="mb-6 text-[11px] uppercase tracking-[0.3em] text-gold">
-            — Summary
+      {/* ─── STATEMENT ─── */}
+      <section className="bg-charcoal px-6 py-24 text-cream md:px-10 md:py-40">
+        <div className="mx-auto max-w-5xl">
+          <p
+            className="wordmark text-[clamp(2rem,5vw,5rem)] leading-tight"
+            data-reveal
+          >
+            Every detail — from the room to the gear — is here to support{' '}
+            <em className="italic text-orange">your music.</em>
           </p>
-          <p className="max-w-4xl font-serif-display text-3xl leading-tight md:text-5xl">
-            Every detail — from the room to the gear — is here to support your{' '}
-            <em className="italic text-gold">music.</em>
-          </p>
+          <div className="mt-14" data-reveal>
+            <Button to="/contact" variant="outline">
+              Book a Session
+            </Button>
+          </div>
         </div>
       </section>
     </div>
