@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 
-function Navbar({ onMenuOpen }) {
+function Navbar({ onMenuOpen, menuOpen = false }) {
   const location = useLocation();
   const isHome = location.pathname === '/';
   const [scrolled, setScrolled] = useState(false);
@@ -22,9 +22,14 @@ function Navbar({ onMenuOpen }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [isHome]);
 
+  // When sidebar is open the navbar is hidden behind it — text stays cream
   const useDarkText = !isHome || pastHero;
-  const textColor = useDarkText ? 'text-charcoal' : 'text-cream';
-  const showBg = !isHome || scrolled;
+  const textColor = menuOpen
+    ? 'text-cream'
+    : useDarkText
+    ? 'text-charcoal'
+    : 'text-cream';
+  const showBg = !menuOpen && (!isHome || scrolled);
 
   return (
     <header
@@ -32,39 +37,35 @@ function Navbar({ onMenuOpen }) {
         showBg ? 'bg-cream/80 backdrop-blur-md' : ''
       }`}
     >
-      {/* Announcement pill */}
-      <div className="flex justify-center pt-4 pb-1">
-        <div className="rounded-full bg-burgundy px-3 py-1 md:px-4 md:py-1.5 text-[9px] md:text-[10px] font-medium uppercase tracking-[0.25em] md:tracking-[0.3em] text-cream whitespace-nowrap">
-          Welcome to D'Krissto Music Studio
-        </div>
-      </div>
-
-      {/* Main row */}
       <div
-        className={`flex items-center justify-between px-6 md:px-10 pb-5 pt-2 ${textColor} transition-colors duration-500`}
+        className={`flex items-center justify-between px-6 py-6 md:px-10 md:py-8 ${textColor} transition-colors duration-500`}
       >
-        <Link to="/" className="group flex items-baseline gap-3">
+        {/* Logo */}
+        <Link to="/" className="group">
           <span className="font-serif-display text-2xl tracking-tight md:text-3xl">
             D'Krissto
           </span>
-          <span className="hidden text-[10px] font-medium uppercase tracking-[0.3em] opacity-70 transition-opacity group-hover:opacity-100 sm:inline">
-            Music Studio — Jember
-          </span>
         </Link>
 
+        {/* Arrow / Close toggle */}
         <button
           onClick={onMenuOpen}
-          aria-label="Open menu"
-          className="group flex items-center gap-2 transition-opacity hover:opacity-70"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          className="group flex items-center justify-center transition-opacity hover:opacity-70"
         >
-          <span className="hidden text-[11px] uppercase tracking-[0.25em] md:inline">
-            Menu
-          </span>
-          <ArrowRight
-            size={26}
-            strokeWidth={1.5}
-            className="transition-transform duration-300 group-hover:translate-x-1 md:h-7 md:w-7"
-          />
+          {menuOpen ? (
+            <X
+              size={32}
+              strokeWidth={1.25}
+              className="md:h-10 md:w-10"
+            />
+          ) : (
+            <ArrowRight
+              size={32}
+              strokeWidth={1.25}
+              className="transition-transform duration-300 group-hover:translate-x-1 md:h-10 md:w-10"
+            />
+          )}
         </button>
       </div>
     </header>

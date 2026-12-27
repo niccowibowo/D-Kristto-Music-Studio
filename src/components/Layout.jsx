@@ -8,7 +8,7 @@ function Layout({ children }) {
 
   return (
     <div className="grain min-h-screen bg-cream text-charcoal">
-      <Navbar onMenuOpen={() => setMenuOpen(true)} />
+      <Navbar onMenuOpen={() => setMenuOpen(true)} menuOpen={menuOpen} />
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <main>{children}</main>
       <Footer />
