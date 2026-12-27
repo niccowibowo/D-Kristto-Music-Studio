@@ -1,15 +1,32 @@
+/**
+ * Fullscreen navigation animations (open + close).
+ *
+ * Motion design inspired by Buff Motion:
+ *   1. Overlay reveals via clip-path from the right edge
+ *   2. Header (logo + close) fades in
+ *   3. Menu items slide in from the right, staggered
+ *   4. Abstract geometric graphic scales + translates in
+ *   5. Socials + CTA fade up last
+ *
+ * Close plays the exact reverse so the exit feels deliberate, not abrupt.
+ */
+
 import { gsap } from './index';
 
 /**
- * Fullscreen nav — OPEN.
- * Reveal via clip-path from right edge, then stagger content in.
+ * @typedef {Object} SidebarRefs
+ * @property {HTMLElement}      overlay - fullscreen <aside>
+ * @property {HTMLElement}      header  - top bar (logo + close button)
+ * @property {HTMLElement[]}    items   - nav <Link> elements
+ * @property {HTMLElement}      graphic - abstract SVG wrapper
+ * @property {HTMLElement}      bottom  - socials + CTA container
+ */
+
+/**
+ * OPEN — reveal overlay from right edge, then stagger content in.
  *
- * @param {Object} refs
- * @param {HTMLElement} refs.overlay - fullscreen aside
- * @param {HTMLElement} refs.header  - top bar (logo + close)
- * @param {HTMLElement[]} refs.items - nav link elements
- * @param {HTMLElement} refs.graphic - abstract SVG wrapper
- * @param {HTMLElement} refs.bottom  - socials + CTA container
+ * @param {SidebarRefs} refs
+ * @returns {gsap.core.Timeline}
  */
 export function animateSidebarOpen({ overlay, header, items, graphic, bottom }) {
   const tl = gsap.timeline();
@@ -25,17 +42,22 @@ export function animateSidebarOpen({ overlay, header, items, graphic, bottom }) 
     }
   );
 
-  // 2) Header fades in
+  // 2) Header fades + lifts in — starts while overlay is still revealing
   if (header) {
     tl.fromTo(
       header,
       { opacity: 0, y: -20 },
-      { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+      },
       '-=0.5'
     );
   }
 
-  // 3) Menu items slide in from the right, staggered
+  // 3) Menu items slide in from the right, staggered 0.08s apart
   if (items && items.length) {
     tl.fromTo(
       items,
@@ -51,7 +73,7 @@ export function animateSidebarOpen({ overlay, header, items, graphic, bottom }) 
     );
   }
 
-  // 4) Graphic scales + translates in from the right
+  // 4) Abstract graphic scales up + slides in from the right
   if (graphic) {
     tl.fromTo(
       graphic,
@@ -67,12 +89,17 @@ export function animateSidebarOpen({ overlay, header, items, graphic, bottom }) 
     );
   }
 
-  // 5) Bottom (socials + CTA) fades up after the menu
+  // 5) Socials + CTA appear last
   if (bottom) {
     tl.fromTo(
       bottom,
       { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.5,
+        ease: 'power2.out',
+      },
       '-=0.4'
     );
   }
@@ -81,7 +108,11 @@ export function animateSidebarOpen({ overlay, header, items, graphic, bottom }) 
 }
 
 /**
- * Fullscreen nav — CLOSE (reverse motion).
+ * CLOSE — reverse motion.
+ * Returns the timeline; the caller wires `onComplete` to unmount / setState.
+ *
+ * @param {SidebarRefs & { onComplete?: () => void }} refs
+ * @returns {gsap.core.Timeline}
  */
 export function animateSidebarClose({
   overlay,
@@ -93,6 +124,7 @@ export function animateSidebarClose({
 }) {
   const tl = gsap.timeline({ onComplete });
 
+  // Reverse order: bottom → graphic → items → header → overlay
   if (bottom) {
     tl.to(bottom, {
       y: 30,
@@ -133,11 +165,17 @@ export function animateSidebarClose({
   if (header) {
     tl.to(
       header,
-      { opacity: 0, y: -20, duration: 0.3, ease: 'power2.in' },
+      {
+        opacity: 0,
+        y: -20,
+        duration: 0.3,
+        ease: 'power2.in',
+      },
       '-=0.2'
     );
   }
 
+  // Overlay clips back to the right edge — final beat
   tl.to(
     overlay,
     {
